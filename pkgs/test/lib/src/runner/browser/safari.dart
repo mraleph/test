@@ -34,14 +34,26 @@ class Safari extends Browser {
     // Safari will only open files (not general URLs) via the command-line
     // API, so we create a dummy file to redirect it to the page we actually
     // want it to load.
-    var redirect = p.join(dir, 'redirect.html');
-    File(redirect).writeAsStringSync(
-        '<script>location = ${jsonEncode(url.toString())}</script>');
+    // var redirect = p.join(dir, 'redirect.html');
+    // File(redirect).writeAsStringSync(
+    //    '<script>location = ${jsonEncode(url.toString())}</script>');
 
-    var process = await Process.start(
-        settings.executable, settings.arguments.toList()..add(redirect));
+    var process = await Process.start(settings.executable, []);
 
     unawaited(process.exitCode.then((_) => Directory(dir).deleteWithRetry()));
+
+    stderr.writeln(
+        '"tell (process id ${process.pid}) to open location \\"$url\\""');
+    final result = await Process.run('osascript', [
+      '-e',
+      '"tell (process id ${process.pid}) to open location \\"$url\\""'
+    ]);
+
+    stderr.writeln("""
+${result.exitCode}
+${result.stdout}
+${result.stderr}
+""");
 
     return process;
   }

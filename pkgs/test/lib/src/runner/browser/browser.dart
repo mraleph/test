@@ -130,7 +130,9 @@ abstract class Browser {
       unawaited(stream.cancel());
     }
 
-    (await _process).kill();
+    // print('Killing the browser process: ${(await _process).pid}');
+
+    //(await _process).kill();
 
     // Swallow exceptions. The user should explicitly use [onExit] for these.
     return onExit.onError((_, __) {});
